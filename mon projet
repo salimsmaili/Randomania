@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TravelBloom — Explorez le Monde</title>
+  <script src="travel_Recommendation.js">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --dark: #0A0F1E;
+      --navy: #0D1B3E;
+      --cream: #F5F0E8;
+      --white: #FFFFFF;
+      --glass: rgba(255,255,255,0.08);
+      --glass-border: rgba(201,168,76,0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Jost', sans-serif; background: var(--dark); color: var(--white); overflow-x: hidden; }
+
+    /* ── CURSOR ── */
+    .cursor { width:10px;height:10px;background:var(--gold);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transition:transform .15s ease;mix-blend-mode:difference; }
+    .cursor-ring { width:36px;height:36px;border:1px solid var(--gold-light);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:all .35s cubic-bezier(.25,.46,.45,.94);opacity:.6; }
+
+    /* ── NAVBAR ── */
+    nav { position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;height:78px;background:linear-gradient(to bottom,rgba(10,15,30,.95),transparent);backdrop-filter:blur(2px);transition:background .4s; }
+    nav.scrolled { background:rgba(10,15,30,.97);border-bottom:1px solid var(--glass-border);backdrop-filter:blur(12px); }
+    .nav-logo { display:flex;align-items:center;gap:10px;text-decoration:none; }
+    .logo-icon { width:38px;height:38px;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px; }
+    .logo-text { font-family:'Cormorant Garamond',serif;font-size:1.55rem;font-weight:600;color:var(--white);letter-spacing:.04em; }
+    .logo-text span { color:var(--gold); }
+    .nav-links { display:flex;gap:2.5rem;list-style:none;align-items:center; }
+    .nav-links a { color:rgba(255,255,255,.78);text-decoration:none;font-size:.82rem;font-weight:300;letter-spacing:.12em;text-transform:uppercase;position:relative;transition:color .3s; }
+    .nav-links a::after { content:'';position:absolute;bottom:-4px;left:0;right:100%;height:1px;background:var(--gold);transition:right .35s cubic-bezier(.25,.46,.45,.94); }
+    .nav-links a:hover { color:var(--gold); }
+    .nav-links a:hover::after,.nav-links a.active::after { right:0; }
+    .nav-links a.active { color:var(--gold); }
+    .nav-cta { background:transparent!important;border:1px solid var(--gold)!important;color:var(--gold)!important;padding:8px 22px;border-radius:2px;font-size:.78rem!important;letter-spacing:.15em!important;transition:background .3s,color .3s!important; }
+    .nav-cta:hover { background:var(--gold)!important;color:var(--dark)!important; }
+    .nav-cta::after { display:none!important; }
+
+    /* ── HERO ── */
+    #home { position:relative;height:100vh;min-height:700px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden; }
+    .hero-bg-slider { position:absolute;inset:0;z-index:0; }
+    .hero-slide { position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.8s ease; }
+    .hero-slide.active { opacity:1; }
+    .hero-slide::after { content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(10,15,30,.82) 0%,rgba(13,27,62,.55) 50%,rgba(10,15,30,.3) 100%); }
+    .slide-1 { background-image:url('https://images.unsplash.com/photo-1499856871958-5b9357976b82?w=1800&q=85'); }
+    .slide-2 { background-image:url('https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1800&q=85'); }
+    .slide-3 { background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&q=85'); }
+    .slide-4 { background-image:url('https://images.unsplash.com/photo-1573790387438-4da905039392?w=1800&q=85'); }
+    .hero-grain { position:absolute;inset:0;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;opacity:.5; }
+    .hero-content { position:relative;z-index:2;padding:0 8vw;max-width:900px;animation:heroReveal 1.4s cubic-bezier(.25,.46,.45,.94) both; }
+    @keyframes heroReveal { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    .hero-eyebrow { display:flex;align-items:center;gap:14px;margin-bottom:1.5rem;animation:heroReveal 1.4s .2s both; }
+    .hero-eyebrow-line { width:50px;height:1px;background:linear-gradient(to right,var(--gold),transparent); }
+    .hero-eyebrow span { font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:300; }
+    .hero-title { font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,7vw,5.8rem);font-weight:300;line-height:1.05;color:var(--white);margin-bottom:1.8rem;animation:heroReveal 1.4s .35s both; }
+    .hero-title em { font-style:italic;color:var(--gold-light); }
+    .hero-desc { font-size:1rem;font-weight:200;line-height:1.8;color:rgba(255,255,255,.72);max-width:500px;margin-bottom:2.8rem;animation:heroReveal 1.4s .5s both; }
+    .hero-actions { display:flex;align-items:center;gap:2rem;animation:heroReveal 1.4s .65s both; }
+    .btn-primary { background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--dark);padding:15px 40px;border:none;cursor:pointer;font-family:'Jost',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;border-radius:2px;transition:transform .3s,box-shadow .3s;box-shadow:0 8px 32px rgba(201,168,76,.3); }
+    .btn-primary:hover { transform:translateY(-2px);box-shadow:0 16px 48px rgba(201,168,76,.45); }
+    .btn-secondary { display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.8);font-size:.82rem;font-weight:300;letter-spacing:.08em;cursor:pointer;border:none;background:none;font-family:'Jost',sans-serif;transition:color .3s; }
+    .btn-secondary:hover { color:var(--gold); }
+    .play-icon { width:44px;height:44px;border:1px solid rgba(255,255,255,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;transition:border-color .3s,background .3s; }
+    .btn-secondary:hover .play-icon { border-color:var(--gold);background:rgba(201,168,76,.15); }
+    .hero-social { position:absolute;right:3vw;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;animation:heroReveal 1.4s .8s both; }
+    .hero-social-label { font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);writing-mode:vertical-lr;transform:rotate(180deg);margin-bottom:10px; }
+    .social-link { width:38px;height:38px;border:1px solid rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);text-decoration:none;font-size:14px;transition:all .3s; }
+    .social-link:hover { border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.1);transform:scale(1.1); }
+    .hero-dots { position:absolute;bottom:40px;left:8vw;z-index:2;display:flex;gap:10px; }
+    .dot { width:24px;height:2px;background:rgba(255,255,255,.3);cursor:pointer;transition:background .3s,width .3s; }
+    .dot.active { width:48px;background:var(--gold); }
+    .scroll-indicator { position:absolute;bottom:40px;right:3vw;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px; }
+    .scroll-indicator span { font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);writing-mode:vertical-lr; }
+    .scroll-line { width:1px;height:60px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 2s ease-in-out infinite; }
+    @keyframes scrollPulse { 0%,100%{opacity:1;transform:scaleY(1)} 50%{opacity:.4;transform:scaleY(.6)} }
+
+    /* ── SEARCH ── */
+    #search-section { position:relative;z-index:10;margin-top:-60px;padding:0 6vw 80px; }
+    .search-container { background:rgba(13,27,62,.85);border:1px solid var(--glass-border);backdrop-filter:blur(20px);border-radius:8px;padding:40px 50px;box-shadow:0 40px 100px rgba(0,0,0,.5); }
+    .search-header { display:flex;align-items:center;gap:16px;margin-bottom:28px; }
+    .search-header h3 { font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:400;color:var(--white); }
+    .search-header-line { flex:1;height:1px;background:linear-gradient(to right,var(--glass-border),transparent); }
+    .search-row { display:flex;gap:16px;align-items:stretch; }
+    .search-input-wrap { flex:1;position:relative; }
+    .search-icon { position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:16px;pointer-events:none; }
+    #search-input { width:100%;padding:17px 18px 17px 50px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:4px;color:var(--white);font-family:'Jost',sans-serif;font-size:.92rem;font-weight:300;outline:none;transition:border-color .3s,background .3s; }
+    #search-input::placeholder { color:rgba(255,255,255,.35); }
+    #search-input:focus { border-color:var(--gold);background:rgba(255,255,255,.09); }
+    .search-btn { background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--dark);border:none;cursor:pointer;padding:17px 36px;border-radius:4px;font-family:'Jost',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;transition:transform .25s,box-shadow .25s;white-space:nowrap; }
+    .search-btn:hover { transform:translateY(-1px);box-shadow:0 8px 24px rgba(201,168,76,.35); }
+    .clear-btn { background:transparent;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);cursor:pointer;padding:17px 24px;border-radius:4px;font-family:'Jost',sans-serif;font-size:.8rem;font-weight:300;letter-spacing:.1em;transition:all .25s;white-space:nowrap; }
+    .clear-btn:hover { border-color:rgba(255,255,255,.4);color:var(--white); }
+    #suggestions-list { position:absolute;left:0;right:0;top:calc(100% + 8px);background:rgba(13,27,62,.98);border:1px solid var(--glass-border);border-radius:6px;overflow:hidden;display:none;z-index:200;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:slideDown .25s ease; }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+    #suggestions-list.visible { display:block; }
+    .suggestion-item { display:flex;align-items:center;gap:14px;padding:13px 20px;cursor:pointer;transition:background .2s;border-bottom:1px solid rgba(255,255,255,.04); }
+    .suggestion-item:last-child { border-bottom:none; }
+    .suggestion-item:hover { background:rgba(201,168,76,.08); }
+    .suggestion-icon { color:var(--gold);font-size:14px; }
+    .suggestion-name { font-size:.9rem;font-weight:300;color:var(--white); }
+    .suggestion-country { font-size:.75rem;color:rgba(255,255,255,.4);margin-left:auto;font-weight:200; }
+    .search-tags { display:flex;flex-wrap:wrap;gap:10px;margin-top:22px; }
+    .tag { padding:7px 18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:50px;font-size:.78rem;font-weight:300;color:rgba(255,255,255,.6);cursor:pointer;transition:all .25s;letter-spacing:.05em; }
+    .tag:hover { background:rgba(201,168,76,.12);border-color:var(--gold);color:var(--gold); }
+
+    /* ── RESULTS ── */
+    #results-section { padding:0 6vw 80px;display:none; }
+    #results-section.visible { display:block; }
+    .results-header { display:flex;align-items:baseline;gap:16px;margin-bottom:36px; }
+    .results-header h2 { font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--white); }
+    .results-count { font-size:.8rem;color:var(--gold);letter-spacing:.1em; }
+    .results-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px; }
+    .result-card { background:rgba(13,27,62,.6);border:1px solid var(--glass-border);border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .35s,box-shadow .35s;animation:cardReveal .5s ease both; }
+    @keyframes cardReveal { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .result-card:hover { transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.4); }
+    .card-img { width:100%;height:200px;object-fit:cover;display:block;transition:transform .5s; }
+    .result-card:hover .card-img { transform:scale(1.05); }
+    .card-img-wrap { overflow:hidden; }
+    .card-body { padding:22px 24px; }
+    .card-tag { display:inline-block;padding:3px 12px;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);border-radius:50px;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px; }
+    .card-title { font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:400;color:var(--white);margin-bottom:8px; }
+    .card-desc { font-size:.82rem;font-weight:200;color:rgba(255,255,255,.55);line-height:1.7;margin-bottom:18px; }
+    .card-footer { display:flex;align-items:center;justify-content:space-between; }
+    .card-price { font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--gold-light); }
+    .card-price span { font-size:.72rem;font-family:'Jost',sans-serif;color:rgba(255,255,255,.4);font-weight:200; }
+    .card-btn { background:none;border:1px solid rgba(201,168,76,.4);color:var(--gold);padding:8px 18px;border-radius:2px;font-size:.72rem;letter-spacing:.1em;cursor:pointer;font-family:'Jost',sans-serif;font-weight:300;transition:all .25s; }
+    .card-btn:hover { background:var(--gold);color:var(--dark); }
+
+    /* ── DESTINATIONS ── */
+    #destinations { padding:80px 6vw;border-top:1px solid rgba(255,255,255,.06); }
+    .section-header { display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:56px; }
+    .section-eyebrow { font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:300;margin-bottom:10px; }
+    .section-title { font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;color:var(--white);line-height:1.1; }
+    .section-link { color:rgba(255,255,255,.5);text-decoration:none;font-size:.8rem;letter-spacing:.1em;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:2px;transition:color .3s,border-color .3s; }
+    .section-link:hover { color:var(--gold);border-color:var(--gold); }
+    .dest-grid { display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:280px 280px;gap:16px; }
+    .dest-card { position:relative;overflow:hidden;border-radius:6px;cursor:pointer; }
+    .dest-card:first-child { grid-row:1/3; }
+    .dest-card img { width:100%;height:100%;object-fit:cover;transition:transform .6s; }
+    .dest-card:hover img { transform:scale(1.08); }
+    .dest-overlay { position:absolute;inset:0;background:linear-gradient(to top,rgba(10,15,30,.9) 0%,transparent 50%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px; }
+    .dest-country { font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:300;margin-bottom:6px; }
+    .dest-name { font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;color:var(--white); }
+    .dest-card:first-child .dest-name { font-size:2.2rem; }
+    .stats-bar { display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.06);border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);margin:80px 0 0; }
+    .stat-item { padding:40px 5vw;background:var(--dark);text-align:center; }
+    .stat-num { font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:300;color:var(--gold-light);line-height:1;margin-bottom:8px; }
+    .stat-label { font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:200; }
+
+    /* ── FOOTER ── */
+    footer { padding:60px 6vw 40px;border-top:1px solid rgba(255,255,255,.06);display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px; }
+    .footer-brand p { font-size:.85rem;font-weight:200;color:rgba(255,255,255,.45);line-height:1.8;margin-top:16px;max-width:260px; }
+    .footer-col h4 { font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;font-weight:400; }
+    .footer-col ul { list-style:none; }
+    .footer-col ul li { margin-bottom:10px; }
+    .footer-col ul a { color:rgba(255,255,255,.45);text-decoration:none;font-size:.85rem;font-weight:200;transition:color .3s; }
+    .footer-col ul a:hover { color:var(--gold); }
+    .footer-bottom { padding:24px 6vw;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.06); }
+    .footer-bottom p { font-size:.75rem;color:rgba(255,255,255,.25);font-weight:200; }
+    .footer-socials { display:flex;gap:12px; }
+    .footer-socials a { width:34px;height:34px;border:1px solid rgba(255,255,255,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);text-decoration:none;font-size:13px;transition:all .3s; }
+    .footer-socials a:hover { border-color:var(--gold);color:var(--gold); }
+
+    /* ── PAGES ── */
+    .page { display:none;padding:120px 8vw 80px;min-height:100vh;animation:heroReveal .6s ease both; }
+    .page-hero-tag { font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:300;margin-bottom:16px; }
+    .page h1 { font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:300;color:var(--white);line-height:1.05;margin-bottom:40px; }
+    .page-content { display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start; }
+    .page-text p { font-size:.95rem;font-weight:200;line-height:1.9;color:rgba(255,255,255,.65);margin-bottom:20px; }
+    .page-img { border-radius:6px;overflow:hidden;aspect-ratio:4/3; }
+    .page-img img { width:100%;height:100%;object-fit:cover; }
+    .contact-form { display:flex;flex-direction:column;gap:18px; }
+    .form-group { display:flex;flex-direction:column;gap:8px; }
+    .form-group label { font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:300; }
+    .form-group input,.form-group textarea { background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:14px 18px;color:var(--white);font-family:'Jost',sans-serif;font-size:.9rem;font-weight:200;outline:none;transition:border-color .3s;resize:none; }
+    .form-group input:focus,.form-group textarea:focus { border-color:var(--gold); }
+    .form-group input::placeholder,.form-group textarea::placeholder { color:rgba(255,255,255,.25); }
+
+    /* ── TOAST ── */
+    .toast { position:fixed;bottom:30px;right:30px;background:rgba(13,27,62,.95);border:1px solid var(--gold);border-radius:6px;padding:16px 24px;color:var(--white);font-size:.88rem;font-weight:300;z-index:9000;transform:translateY(80px);opacity:0;transition:all .4s cubic-bezier(.25,.46,.45,.94);display:flex;align-items:center;gap:12px; }
+    .toast.show { transform:translateY(0);opacity:1; }
+    .toast-icon { color:var(--gold);font-size:16px; }
+
+    @media (max-width:900px) {
+      .dest-grid { grid-template-columns:1fr 1fr;grid-template-rows:220px 180px 180px; }
+      .dest-card:first-child { grid-row:1;grid-column:1/3; }
+      .stats-bar { grid-template-columns:repeat(2,1fr); }
+      footer { grid-template-columns:1fr 1fr; }
+      .page-content { grid-template-columns:1fr; }
+      .hero-social { display:none; }
+      .search-row { flex-wrap:wrap; }
+    }
+    @media (max-width:600px) {
+      .dest-grid { grid-template-columns:1fr;grid-template-rows:auto; }
+      .dest-card:first-child { grid-row:auto;grid-column:auto; }
+      footer { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Curseur personnalisé -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- Notification Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✦</span>
+  <span id="toast-msg">Message envoyé !</span>
+</div>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav id="navbar">
+  <a href="#" class="nav-logo" onclick="showPage('home')">
+    <div class="logo-icon">✦</div>
+    <span class="logo-text">Travel<span>Bloom</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" class="active" id="nav-home"    onclick="showPage('home')">Accueil</a></li>
+    <li><a href="#"               id="nav-about"   onclick="showPage('about')">À propos</a></li>
+    <li><a href="#"               id="nav-contact" onclick="showPage('contact')">Nous contacter</a></li>
+    <li><a href="#" class="nav-cta" onclick="showToast('Réservation en cours...')">Réserver</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════ PAGE ACCUEIL ══════════════ -->
+<div id="page-home">
+
+  <section id="home">
+    <div class="hero-bg-slider">
+      <div class="hero-slide slide-1 active"></div>
+      <div class="hero-slide slide-2"></div>
+      <div class="hero-slide slide-3"></div>
+      <div class="hero-slide slide-4"></div>
+    </div>
+    <div class="hero-grain"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-line"></div>
+        <span>Découvrez le Monde</span>
+      </div>
+      <h1 class="hero-title">Explorez les<br><em>merveilles cachées</em><br>de notre planète</h1>
+      <p class="hero-desc">TravelBloom vous guide à travers des destinations extraordinaires, des cultures vivantes et des expériences inoubliables qui transformeront votre vision du monde.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="scrollToSearch()">Réserver maintenant</button>
+        <button class="btn-secondary"><div class="play-icon">▶</div>Voir la vidéo</button>
+      </div>
+    </div>
+    <div class="hero-social">
+      <span class="hero-social-label">Suivez-nous</span>
+      <a href="#" class="social-link">📷</a>
+      <a href="#" class="social-link">f</a>
+      <a href="#" class="social-link">𝕏</a>
+      <a href="#" class="social-link">▶</a>
+      <a href="#" class="social-link">𝐏</a>
+    </div>
+    <div class="hero-dots">
+      <div class="dot active" onclick="goToSlide(0)"></div>
+      <div class="dot"        onclick="goToSlide(1)"></div>
+      <div class="dot"        onclick="goToSlide(2)"></div>
+      <div class="dot"        onclick="goToSlide(3)"></div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      <span>Défiler</span>
+    </div>
+  </section>
+
+  <section id="search-section">
+    <div class="search-container">
+      <div class="search-header">
+        <h3>Trouvez votre prochaine aventure</h3>
+        <div class="search-header-line"></div>
+      </div>
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Destination, pays, type d'expérience..." autocomplete="off"/>
+          <div id="suggestions-list"></div>
+        </div>
+        <button class="search-btn" id="search-btn">Rechercher</button>
+        <button class="clear-btn"  id="clear-btn">Effacer</button>
+      </div>
+      <div class="search-tags">
+        <span class="tag" onclick="quickSearch('Plage')">🏖 Plage</span>
+        <span class="tag" onclick="quickSearch('Montagne')">⛰ Montagne</span>
+        <span class="tag" onclick="quickSearch('Culture')">🏛 Culture</span>
+        <span class="tag" onclick="quickSearch('Safari')">🦁 Safari</span>
+        <span class="tag" onclick="quickSearch('Paris')">🗼 Paris</span>
+        <span class="tag" onclick="quickSearch('Tokyo')">🗾 Tokyo</span>
+        <span class="tag" onclick="quickSearch('Bali')">🌺 Bali</span>
+        <span class="tag" onclick="quickSearch('Maroc')">🕌 Maroc</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="results-section">
+    <div class="results-header">
+      <h2 id="results-title">Résultats</h2>
+      <span class="results-count" id="results-count"></span>
+    </div>
+    <div class="results-grid" id="results-grid"></div>
+  </section>
+
+  <section id="destinations">
+    <div class="section-header">
+      <div>
+        <p class="section-eyebrow">Sélection Éditoriale</p>
+        <h2 class="section-title">Destinations<br>Coup de Cœur</h2>
+      </div>
+      <a href="#" class="section-link">Explorer tout →</a>
+    </div>
+    <div class="dest-grid">
+      <div class="dest-card" onclick="quickSearch('Santorini')">
+        <img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=900&q=80" alt="Santorin"/>
+        <div class="dest-overlay"><p class="dest-country">Grèce</p><h3 class="dest-name">Santorin</h3></div>
+      </div>
+      <div class="dest-card" onclick="quickSearch('Maroc')">
+        <img src="https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?w=600&q=80" alt="Maroc"/>
+        <div class="dest-overlay"><p class="dest-country">Maroc</p><h3 class="dest-name">Marrakech</h3></div>
+      </div>
+      <div class="dest-card" onclick="quickSearch('Kyoto')">
+        <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80" alt="Kyoto"/>
+        <div class="dest-overlay"><p class="dest-country">Japon</p><h3 class="dest-name">Kyoto</h3></div>
+      </div>
+      <div class="dest-card" onclick="quickSearch('Islande')">
+        <img src="https://images.unsplash.com/photo-1520769945061-0a448c463865?w=600&q=80" alt="Islande"/>
+        <div class="dest-overlay"><p class="dest-country">Islande</p><h3 class="dest-name">Reykjavik</h3></div>
+      </div>
+      <div class="dest-card" onclick="quickSearch('Bali')">
+        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80" alt="Bali"/>
+        <div class="dest-overlay"><p class="dest-country">Indonésie</p><h3 class="dest-name">Bali</h3></div>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-num" data-target="150">0</div><div class="stat-label">Destinations</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="48000">0</div><div class="stat-label">Voyageurs Satisfaits</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="97">0</div><div class="stat-label">% Satisfaction</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="12">0</div><div class="stat-label">Années d'Expérience</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">
+      <a href="#" class="nav-logo"><div class="logo-icon">✦</div><span class="logo-text">Travel<span>Bloom</span></span></a>
+      <p>Votre compagnon de voyage d'exception, dédié à transformer chaque aventure en un souvenir impérissable.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explorer</h4>
+      <ul><li><a href="#">Destinations</a></li><li><a href="#">Circuits</a></li><li><a href="#">Voyages sur mesure</a></li><li><a href="#">Offres spéciales</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Infos</h4>
+      <ul><li><a href="#" onclick="showPage('about')">À propos</a></li><li><a href="#">Blog Voyage</a></li><li><a href="#">FAQ</a></li><li><a href="#" onclick="showPage('contact')">Contact</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Légal</h4>
+      <ul><li><a href="#">Mentions légales</a></li><li><a href="#">Confidentialité</a></li><li><a href="#">CGV</a></li><li><a href="#">Cookies</a></li></ul>
+    </div>
+  </footer>
+  <div class="footer-bottom">
+    <p>© 2025 TravelBloom. Tous droits réservés.</p>
+    <div class="footer-socials">
+      <a href="#">📷</a><a href="#">f</a><a href="#">𝕏</a><a href="#">▶</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE À PROPOS ══════════════ -->
+<div id="page-about" class="page">
+  <p class="page-hero-tag">Notre Histoire</p>
+  <h1>L'art de <em style="font-style:italic;color:var(--gold-light)">voyager</em><br>autrement</h1>
+  <div class="page-content">
+    <div class="page-text">
+      <p>Fondée en 2013, TravelBloom est née d'une passion profonde pour les cultures du monde et le désir de partager des expériences de voyage authentiques et transformatrices.</p>
+      <p>Notre équipe de passionnés sillonne le globe pour dénicher des destinations hors des sentiers battus, des hébergements d'exception et des expériences culturelles uniques.</p>
+      <p>Nous croyons que le voyage est bien plus qu'une simple escapade — c'est une invitation à l'éveil, à la rencontre de l'autre et à la redécouverte de soi.</p>
+      <p>Avec plus de 150 destinations et 48 000 voyageurs accompagnés, TravelBloom est aujourd'hui votre compagnon de confiance pour les aventures d'exception.</p>
+      <br/>
+      <button class="btn-primary" onclick="showPage('contact')">Nous contacter</button>
+    </div>
+    <div class="page-img">
+      <img src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?w=800&q=80" alt="About"/>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE CONTACT ══════════════ -->
+<div id="page-contact" class="page">
+  <p class="page-hero-tag">Contactez-nous</p>
+  <h1>Parlons de votre<br><em style="font-style:italic;color:var(--gold-light)">prochaine aventure</em></h1>
+  <div class="page-content">
+    <div class="contact-form">
+      <div class="form-group"><label>Nom complet</label><input type="text" id="c-name" placeholder="Jean Dupont"/></div>
+      <div class="form-group"><label>Adresse email</label><input type="email" id="c-email" placeholder="jean@email.com"/></div>
+      <div class="form-group"><label>Destination souhaitée</label><input type="text" id="c-dest" placeholder="Paris, Bali, Tokyo..."/></div>
+      <div class="form-group"><label>Votre message</label><textarea rows="5" id="c-msg" placeholder="Partagez vos envies de voyage..."></textarea></div>
+      <button class="btn-primary" onclick="sendContact()" style="align-self:flex-start">Envoyer le message</button>
+    </div>
+    <div>
+      <div style="margin-bottom:40px">
+        <p style="font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Nos coordonnées</p>
+        <p style="color:rgba(255,255,255,.6);font-weight:200;line-height:2;font-size:.9rem">
+          📍 12, Avenue des Voyageurs — 75008 Paris<br>
+          📞 +33 1 23 45 67 89<br>
+          ✉️ contact@travelbloom.fr<br>
+          🕐 Lun–Ven : 9h–19h / Sam : 10h–17h
+        </p>
+      </div>
+      <div class="page-img" style="aspect-ratio:16/9">
+        <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&q=80" alt="Travel"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     APPEL DU FICHIER JAVASCRIPT EXTERNE
+     Le fichier travelbloom.js doit être dans le même dossier
+     ═══════════════════════════════════════════════════════ -->
+<script src="travelbloom.js"></script>
+
+</body>
+</html>
+
+// ═══════════════════════════════════════════
+// TRAVELBLOOM — JavaScript Principal
+// ═══════════════════════════════════════════
+
+// ── DONNÉES : Catalogue des destinations ──
+const destinations = [
+    { id:1, name:'Paris', country:'France', tag:'Culture', price:'€1,290', desc:"La Ville Lumière vous envoûte de ses monuments emblématiques, de sa gastronomie raffinée et de son art de vivre incomparable.", img:'https://images.unsplash.com/photo-1499856871958-5b9357976b82?w=600&q=80', keys:['paris','france','europe','culture','tour eiffel','louvre','romantique'] },
+    { id:2, name:'Bali', country:'Indonésie', tag:'Plage', price:'€1,850', desc:"L'île des dieux vous invite à plonger dans sa spiritualité, ses rizières en terrasses et ses plages de rêve.", img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80', keys:['bali','indonesie','plage','asie','temples','rizières','tropical'] },
+    { id:3, name:'Tokyo', country:'Japon', tag:'Modernité', price:'€2,100', desc:"Entre tradition millénaire et avant-garde technologique, Tokyo est une expérience sensorielle absolument unique.", img:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80', keys:['tokyo','japon','japan','asie','sushi','moderne','culture','kyoto'] },
+    { id:4, name:'Marrakech', country:'Maroc', tag:'Culture', price:'€890', desc:"Les souks labyrinthiques, la médina colorée et la cuisine généreuse de Marrakech captiveront tous vos sens.", img:'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?w=600&q=80', keys:['marrakech','maroc','afrique','culture','souk','médina','desert','sahara'] },
+    { id:5, name:'Santorin', country:'Grèce', tag:'Plage', price:'€1,650', desc:"Les maisons blanches aux toits bleus, les couchers de soleil à Oia et la mer Égée — un tableau vivant.", img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&q=80', keys:['santorini','santorin','grece','greece','méditerranée','plage','oia','cyclades'] },
+    { id:6, name:'Islande', country:'Islande', tag:'Nature', price:'€2,400', desc:"Aurores boréales, geysers, chutes d'eau et volcans — l'Islande est la nature à l'état le plus pur.", img:'https://images.unsplash.com/photo-1520769945061-0a448c463865?w=600&q=80', keys:['islande','iceland','aurores','nordique','nature','montagne','geysers'] },
+    { id:7, name:'Kyoto', country:'Japon', tag:'Culture', price:'€2,200', desc:"Temples zen, geishas, cerisiers en fleurs — Kyoto est le gardien de la culture japonaise traditionnelle.", img:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80', keys:['kyoto','japon','japan','culture','temple','asie','cerisiers','sakura'] },
+    { id:8, name:'Safari Kenya', country:'Kenya', tag:'Safari', price:'€3,200', desc:"Vivez la Grande Migration et observez les Big Five dans leur habitat naturel lors d'une aventure inoubliable.", img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=600&q=80', keys:['safari','kenya','afrique','lion','elephants','wildlife','nature','big five'] },
+    { id:9, name:'New York', country:'États-Unis', tag:'Ville', price:'€1,490', desc:"L'énergie électrique de Manhattan, Broadway, Central Park et une skyline à couper le souffle.", img:'https://images.unsplash.com/photo-1534430480872-3498386e7856?w=600&q=80', keys:['new york','usa','états-unis','manhattan','broadway','ville','amérique'] },
+    { id:10, name:'Côte Amalfitaine', country:'Italie', tag:'Plage', price:'€1,780', desc:"Les villages colorés accrochés aux falaises, la dolce vita et les citrons parfumés du paradis méditerranéen.", img:'https://images.unsplash.com/photo-1633321702518-7fecdcade6a3?w=600&q=80', keys:['amalfi','italie','italy','plage','côte','méditerranée','positano','dolce vita'] },
+    { id:11, name:'Désert du Sahara', country:'Algérie', tag:'Aventure', price:'€950', desc:"Les dunes dorées de l'Erg Chebbi, les nuits étoilées infinies et la magie du désert le plus grand du monde.", img:'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80', keys:['sahara','desert','algérie','maroc','dunes','nature','aventure','algerie'] },
+    { id:12, name:'Machu Picchu', country:'Pérou', tag:'Histoire', price:'€2,650', desc:"La cité perdue des Incas trône au cœur des Andes, enveloppée de brume et de mystère.", img:'https://images.unsplash.com/photo-1526392060635-9d6019884377?w=600&q=80', keys:['machu picchu','pérou','perou','inca','amérique','histoire','montagne','culture'] },
+  ];
+  
+  // ═══════════════════════════════════════════
+  // HERO SLIDER
+  // ═══════════════════════════════════════════
+  let currentSlide = 0;
+  let slides, dots;
+  
+  function initSlider() {
+    slides = document.querySelectorAll('.hero-slide');
+    dots   = document.querySelectorAll('.dot');
+    setInterval(() => goToSlide((currentSlide + 1) % slides.length), 5500);
+  }
+  
+  function goToSlide(n) {
+    slides[currentSlide].classList.remove('active');
+    dots[currentSlide].classList.remove('active');
+    currentSlide = n;
+    slides[currentSlide].classList.add('active');
+    dots[currentSlide].classList.add('active');
+  }
+  
+  // ═══════════════════════════════════════════
+  // NAVBAR — Scroll
+  // ═══════════════════════════════════════════
+  function initNavbar() {
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+    });
+  }
+  
+  // ═══════════════════════════════════════════
+  // CURSEUR PERSONNALISÉ
+  // ═══════════════════════════════════════════
+  function initCursor() {
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursor-ring');
+    if (!cursor || !ring) return;
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX - 5  + 'px';
+      cursor.style.top  = e.clientY - 5  + 'px';
+      ring.style.left   = e.clientX - 18 + 'px';
+      ring.style.top    = e.clientY - 18 + 'px';
+    });
+  }
+  
+  // ═══════════════════════════════════════════
+  // NAVIGATION ENTRE PAGES
+  // ═══════════════════════════════════════════
+  function showPage(page) {
+    ['home', 'about', 'contact'].forEach(p => {
+      const pageEl = document.getElementById('page-' + p);
+      const linkEl = document.getElementById('nav-' + p);
+      if (pageEl) pageEl.style.display = 'none';
+      if (linkEl) linkEl.classList.remove('active');
+    });
+  
+    const target = document.getElementById('page-' + page);
+    const link   = document.getElementById('nav-' + page);
+    if (target) target.style.display = 'block';
+    if (link)   link.classList.add('active');
+  
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return false;
+  }
+  
+  // ═══════════════════════════════════════════
+  // RECHERCHE — Suggestions en temps réel
+  // ═══════════════════════════════════════════
+  function initSearch() {
+    const searchInput = document.getElementById('search-input');
+    const suggList    = document.getElementById('suggestions-list');
+    const searchBtn   = document.getElementById('search-btn');
+    const clearBtn    = document.getElementById('clear-btn');
+  
+    if (!searchInput) return;
+  
+    // Suggestions dynamiques à la saisie
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (q.length < 2) { hideSuggestions(); return; }
+  
+      const matches = destinations.filter(d =>
+        d.name.toLowerCase().includes(q)    ||
+        d.country.toLowerCase().includes(q) ||
+        d.tag.toLowerCase().includes(q)     ||
+        d.keys.some(k => k.includes(q))
+      ).slice(0, 6);
+  
+      if (!matches.length) { hideSuggestions(); return; }
+  
+      suggList.innerHTML = matches.map(d => `
+        <div class="suggestion-item" onclick="selectSuggestion('${d.name}')">
+          <span class="suggestion-icon">📍</span>
+          <span class="suggestion-name">${d.name}</span>
+          <span class="suggestion-country">${d.country} · ${d.tag}</span>
+        </div>
+      `).join('');
+      suggList.classList.add('visible');
+    });
+  
+    // Touche Entrée
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        hideSuggestions();
+        performSearch(searchInput.value.trim());
+      }
+    });
+  
+    // Bouton Rechercher
+    searchBtn.addEventListener('click', () => {
+      hideSuggestions();
+      performSearch(searchInput.value.trim());
+    });
+  
+    // Bouton Effacer
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      hideSuggestions();
+      hideResults();
+      searchInput.focus();
+    });
+  
+    // Fermer suggestions si clic dehors
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-input-wrap')) hideSuggestions();
+    });
+  }
+  
+  function hideSuggestions() {
+    const list = document.getElementById('suggestions-list');
+    if (list) list.classList.remove('visible');
+  }
+  
+  function selectSuggestion(name) {
+    const input = document.getElementById('search-input');
+    if (input) input.value = name;
+    hideSuggestions();
+    performSearch(name);
+  }
+  
+  // ═══════════════════════════════════════════
+  // RECHERCHE — Filtrage & Affichage résultats
+  // ═══════════════════════════════════════════
+  function quickSearch(term) {
+    const input = document.getElementById('search-input');
+    if (input) input.value = term;
+    performSearch(term);
+    scrollToSearch();
+  }
+  
+  function scrollToSearch() {
+    const sec = document.getElementById('search-section');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  
+  function performSearch(query) {
+    if (!query) return;
+    const q = query.toLowerCase();
+    const results = destinations.filter(d =>
+      d.name.toLowerCase().includes(q)    ||
+      d.country.toLowerCase().includes(q) ||
+      d.tag.toLowerCase().includes(q)     ||
+      d.keys.some(k => k.includes(q))
+    );
+    showResults(query, results);
+  }
+  
+  function showResults(query, results) {
+    const sec   = document.getElementById('results-section');
+    const grid  = document.getElementById('results-grid');
+    const title = document.getElementById('results-title');
+    const count = document.getElementById('results-count');
+  
+    title.textContent = `Résultats pour "${query}"`;
+    count.textContent = results.length
+      ? `${results.length} destination${results.length > 1 ? 's' : ''} trouvée${results.length > 1 ? 's' : ''}`
+      : '';
+  
+    if (!results.length) {
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:60px;color:rgba(255,255,255,0.4)">
+          <div style="font-size:3rem;margin-bottom:16px">✦</div>
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:8px;color:rgba(255,255,255,0.6)">Aucune destination trouvée</p>
+          <p style="font-size:0.85rem;font-weight:200">Essayez : Bali, Paris, Tokyo, Safari...</p>
+        </div>`;
+    } else {
+      grid.innerHTML = results.map((d, i) => `
+        <div class="result-card" style="animation-delay:${i * 0.08}s">
+          <div class="card-img-wrap">
+            <img class="card-img" src="${d.img}" alt="${d.name}" loading="lazy"/>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">${d.tag}</span>
+            <h3 class="card-title">${d.name}</h3>
+            <p class="card-desc">${d.desc}</p>
+            <div class="card-footer">
+              <div class="card-price">${d.price} <span>/ pers.</span></div>
+              <button class="card-btn" onclick="showToast('Réservation pour ${d.name} en cours...')">Réserver</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  
+    sec.classList.add('visible');
+    setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+  
+  function hideResults() {
+    const sec = document.getElementById('results-section');
+    if (sec) sec.classList.remove('visible');
+  }
+  
+  // ═══════════════════════════════════════════
+  // FORMULAIRE DE CONTACT
+  // ═══════════════════════════════════════════
+  function sendContact() {
+    const name  = document.getElementById('c-name').value.trim();
+    const email = document.getElementById('c-email').value.trim();
+  
+    if (!name || !email) {
+      showToast('Veuillez remplir les champs obligatoires.');
+      return;
+    }
+  
+    document.getElementById('c-name').value  = '';
+    document.getElementById('c-email').value = '';
+    document.getElementById('c-dest').value  = '';
+    document.getElementById('c-msg').value   = '';
+  
+    showToast('✉️ Message envoyé ! Nous vous répondrons sous 24h.');
+  }
+  
+  // ═══════════════════════════════════════════
+  // NOTIFICATION TOAST
+  // ═══════════════════════════════════════════
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+  
+  // ═══════════════════════════════════════════
+  // COMPTEURS ANIMÉS (Intersection Observer)
+  // ═══════════════════════════════════════════
+  function initCounters() {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el     = entry.target;
+        const target = parseInt(el.dataset.target);
+        let current  = 0;
+        const step   = target / 60;
+  
+        const timer = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.textContent = target >= 1000
+            ? Math.floor(current).toLocaleString('fr-FR')
+            : Math.floor(current) + (target === 97 ? '%' : '+');
+          if (current >= target) clearInterval(timer);
+        }, 25);
+  
+        observer.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+  
+    document.querySelectorAll('[data-target]').forEach(el => observer.observe(el));
+  }
+  
+  // ═══════════════════════════════════════════
+  // INITIALISATION GLOBALE
+  // ═══════════════════════════════════════════
+  document.addEventListener('DOMContentLoaded', () => {
+    initSlider();
+    initNavbar();
+    initCursor();
+    initSearch();
+    initCounters();
+  });
